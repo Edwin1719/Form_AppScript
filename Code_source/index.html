@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Formulario DATABiQ</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        background: linear-gradient(-45deg, #1A365D, #2B4C7E, #4DA1FF, #2B4C7E);
+        background-size: 400% 400%;
+        animation: gradientBG 12s ease infinite;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    .container {
+        max-width: 500px;
+        width: 90%;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        text-align: center;
+        backdrop-filter: blur(8px);
+        animation: fadeIn 1s ease-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .logo {
+        width: 110px;
+        margin-bottom: 15px;
+        animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+    h2 {
+        color: #1A365D;
+        margin-bottom: 20px;
+    }
+    input, textarea {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0;
+        border: 1px solid #CBD5E0;
+        border-radius: 8px;
+        font-size: 15px;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+    }
+    input:focus, textarea:focus {
+        border-color: #4DA1FF;
+        box-shadow: 0 0 8px rgba(77,161,255,0.5);
+        outline: none;
+        transform: scale(1.02);
+    }
+    button {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(90deg, #1A365D, #2B4C7E);
+        color: #FFFFFF;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    button::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transition: 0.5s;
+    }
+    button:hover::before {
+        left: 100%;
+    }
+    button:hover {
+        background: linear-gradient(90deg, #2B4C7E, #4DA1FF);
+        transform: translateY(-2px);
+    }
+    #mensaje {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 5px;
+        font-weight: bold;
+        animation: fadeIn 0.5s ease-out;
+    }
+    .exito { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    .info { background: #fff3cd; color: #856404; }
+</style>
+</head>
+<body>
+    <div class="container">
+        <img src="https://github.com/Edwin1719/norcasia-tours-images/blob/main/LOGO-DATABiQ.png?raw=true" alt="Logo DATABiQ" class="logo">
+        <h2>📋 Formulario de Contacto</h2>
+
+        <input type="text" id="nombre" placeholder="Nombre completo" required>
+        <input type="email" id="correo" placeholder="Correo electrónico" required>
+        <input type="tel" id="telefono" placeholder="Teléfono" required>
+        <textarea id="mensaje_texto" placeholder="Mensaje" rows="5" required></textarea>
+
+        <button onclick="enviarDatos()">📤 ENVIAR DATOS</button>
+
+        <div id="mensaje"></div>
+    </div>
+
+<script>
+function enviarDatos() {
+    const nombre = document.getElementById('nombre').value.trim();
+    const correo = document.getElementById('correo').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const mensajeTexto = document.getElementById('mensaje_texto').value.trim();
+    const mensajeDiv = document.getElementById('mensaje');
+
+    if (!nombre || !correo || !telefono || !mensajeTexto) {
+        mensajeDiv.textContent = '⚠️ Por favor completa todos los campos.';
+        mensajeDiv.className = 'error';
+        return;
+    }
+
+    const datos = new URLSearchParams();
+    datos.append('nombre', nombre);
+    datos.append('correo', correo);
+    datos.append('telefono', telefono);
+    datos.append('mensaje', mensajeTexto);
+
+    mensajeDiv.textContent = '⏳ Enviando...';
+    mensajeDiv.className = 'info';
+
+    fetch('https://script.google.com/macros/s/AKfycbyCTGcn9LTuValY5ZMu5HO0Qm8_21mxNNmth6yDsZ1R3As_LQtPaJeeyeQF-Cik0fCi/exec', {
+        method: 'POST',
+        body: datos
+    })
+    .then(response => response.json())
+    .then(data => {
+        mensajeDiv.textContent = data.mensaje || '✅ Datos enviados correctamente.';
+        mensajeDiv.className = 'exito';
+        document.getElementById('nombre').value = '';
+        document.getElementById('correo').value = '';
+        document.getElementById('telefono').value = '';
+        document.getElementById('mensaje_texto').value = '';
+    })
+    .catch(error => {
+        mensajeDiv.textContent = '❌ Error al enviar: ' + error;
+        mensajeDiv.className = 'error';
+    });
+}
+</script>
+</body>
+</html>
